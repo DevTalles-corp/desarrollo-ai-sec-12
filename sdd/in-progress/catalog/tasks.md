@@ -7,7 +7,7 @@ status: approved
 
 ## Tareas
 
-### [ ] T1: Implementar el alta de equipos con validaciones y número de serie único.
+### [x] T1: Implementar el alta de equipos con validaciones y número de serie único.
 - Cubre: E1, E2, E7, E8
 - Tests: E1, E2, E7, E8 en EquipmentScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing

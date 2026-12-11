@@ -13,9 +13,9 @@ status: approved
 
 | Método | Ruta | Recibe | Devuelve |
 |--------|------|--------|----------|
-| POST | `/api/equipment` | `EquipmentRequest` | `EquipmentResponse` |
-| GET | `/api/equipment` | Sin cuerpo | `List<EquipmentResponse>` |
-| GET | `/api/equipments/{id}` | Sin cuerpo; `Long id` en la ruta | `EquipmentResponse` |
+| POST | `/api/v1/equipment` | `EquipmentRequest` | `EquipmentResponse` |
+| GET | `/api/v1/equipment` | Sin cuerpo | `List<EquipmentResponse>` |
+| GET | `/api/v1/equipments/{id}` | Sin cuerpo; `Long id` en la ruta | `EquipmentResponse` |
 
 ## Modelo de datos
 
