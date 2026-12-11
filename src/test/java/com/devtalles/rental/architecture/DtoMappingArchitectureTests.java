@@ -22,31 +22,23 @@ class DtoMappingArchitectureTests {
             .that().resideInAPackage("..dto..")
             .should().haveSimpleNameEndingWith("Request")
             .orShould().haveSimpleNameEndingWith("Response")
-            .andShould().beRecords()
-            // Temporal: se saca cuando exista el primer DTO
-            .allowEmptyShould(true);
+            .andShould().beRecords();
 
     @ArchTest
     static final ArchRule REQUESTS_HAVE_NO_ID = noFields()
             .that().areDeclaredInClassesThat().haveSimpleNameEndingWith("Request")
-            .should().haveName("id")
-            // Temporal: se saca cuando exista el primer Request
-            .allowEmptyShould(true);
+            .should().haveName("id");
 
     @ArchTest
     static final ArchRule ENTITIES_STAY_OUT_OF_DTOS_AND_CONTROLLERS = noClasses()
             .that().resideInAnyPackage("..dto..", "..controller..")
-            .should().dependOnClassesThat().areAnnotatedWith(Entity.class)
-            // Temporal: se saca cuando exista el primer DTO o controller
-            .allowEmptyShould(true);
+            .should().dependOnClassesThat().areAnnotatedWith(Entity.class);
 
     @ArchTest
     static final ArchRule MAPPERS_ARE_COMPONENTS_USED_BY_SERVICES = classes()
             .that().resideInAPackage("..mapper..")
             .should().beAnnotatedWith(Component.class)
-            .andShould().onlyBeAccessed().byAnyPackage("..service..", "..mapper..")
-            // Temporal: se saca cuando exista el primer mapper
-            .allowEmptyShould(true);
+            .andShould().onlyBeAccessed().byAnyPackage("..service..", "..mapper..");
 
     @ArchTest
     static final ArchRule APIS_EXPOSE_THEIR_OWN_RECORDS = noClasses()

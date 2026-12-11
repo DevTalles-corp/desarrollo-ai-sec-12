@@ -23,37 +23,27 @@ class TestingArchitectureTests {
     @ArchTest
     static final ArchRule SCENARIO_TESTS_LIVE_IN_FEATURE_PACKAGE = classes()
             .that().haveSimpleNameEndingWith("ScenarioTests")
-            .should().resideInAPackage("com.devtalles.rental.*")
-            // Temporal: se saca cuando exista la primera clase ScenarioTests
-            .allowEmptyShould(true);
+            .should().resideInAPackage("com.devtalles.rental.*");
 
     @ArchTest
     static final ArchRule SPRING_BOOT_TESTS_ARE_SCENARIO_TESTS = classes()
             .that().areAnnotatedWith(SpringBootTest.class)
             .and().resideOutsideOfPackage("com.devtalles.rental")
-            .should().haveSimpleNameEndingWith("ScenarioTests")
-            // Temporal: se saca cuando exista la primera clase ScenarioTests
-            .allowEmptyShould(true);
+            .should().haveSimpleNameEndingWith("ScenarioTests");
 
     @ArchTest
     static final ArchRule SCENARIO_TESTS_HAVE_DISPLAY_NAME = methods()
             .that().areAnnotatedWith(Test.class)
             .and().areDeclaredInClassesThat().haveSimpleNameEndingWith("ScenarioTests")
-            .should().beAnnotatedWith(DisplayName.class)
-            // Temporal: se saca cuando exista la primera clase ScenarioTests
-            .allowEmptyShould(true);
+            .should().beAnnotatedWith(DisplayName.class);
 
     @ArchTest
     static final ArchRule SCENARIO_TESTS_CLEAN_THE_DATABASE = classes()
             .that().haveSimpleNameEndingWith("ScenarioTests")
-            .should().beAnnotatedWith(Sql.class)
-            // Temporal: se saca cuando exista la primera clase ScenarioTests
-            .allowEmptyShould(true);
+            .should().beAnnotatedWith(Sql.class);
 
     @ArchTest
     static final ArchRule SCENARIO_TESTS_INJECT_BY_FIELD = constructors()
             .that().areDeclaredInClassesThat().haveSimpleNameEndingWith("ScenarioTests")
-            .should().haveRawParameterTypes(DescribedPredicate.empty())
-            // Temporal: se saca cuando exista la primera clase ScenarioTests
-            .allowEmptyShould(true);
+            .should().haveRawParameterTypes(DescribedPredicate.empty());
 }

@@ -25,9 +25,7 @@ class SolidArchitectureTests {
     static final ArchRule FEATURES_ONLY_USE_OTHER_APIS = slices()
             .matching("com.devtalles.rental.(*)..")
             .should().notDependOnEachOther()
-            .ignoreDependency(alwaysTrue(), resideInAnyPackage("..api..", "..shared.."))
-            // Temporal: se saca cuando exista la primera feature
-            .allowEmptyShould(true);
+            .ignoreDependency(alwaysTrue(), resideInAnyPackage("..api..", "..shared.."));
 
     @ArchTest
     static final ArchRule APIS_ARE_INTERFACES_OR_RECORDS = classes()

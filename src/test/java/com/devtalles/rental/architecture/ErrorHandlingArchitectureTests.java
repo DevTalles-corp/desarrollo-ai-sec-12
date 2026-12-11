@@ -18,23 +18,17 @@ class ErrorHandlingArchitectureTests {
     static final ArchRule EXCEPTIONS_EXTEND_A_BASE = classes()
             .that().resideInAPackage("..exception..")
             .should().beAssignableTo("com.devtalles.rental.shared.error.NotFoundException")
-            .orShould().beAssignableTo("com.devtalles.rental.shared.error.BusinessRuleException")
-            // Temporal: se saca cuando exista la primera excepción de feature
-            .allowEmptyShould(true);
+            .orShould().beAssignableTo("com.devtalles.rental.shared.error.BusinessRuleException");
 
     @ArchTest
     static final ArchRule EXCEPTIONS_LIVE_IN_EXCEPTION_PACKAGE = classes()
             .that().areAssignableTo("com.devtalles.rental.shared.error.NotFoundException")
             .or().areAssignableTo("com.devtalles.rental.shared.error.BusinessRuleException")
             .and().resideOutsideOfPackage("..shared.error..")
-            .should().resideInAPackage("..exception..")
-            // Temporal: se saca cuando exista la primera excepción de feature
-            .allowEmptyShould(true);
+            .should().resideInAPackage("..exception..");
 
     @ArchTest
     static final ArchRule HANDLER_ONLY_KNOWS_THE_BASES = noClasses()
             .that().haveFullyQualifiedName("com.devtalles.rental.shared.error.GlobalExceptionHandler")
-            .should().dependOnClassesThat().resideInAPackage("com.devtalles.rental..exception..")
-            // Temporal: se saca cuando exista GlobalExceptionHandler
-            .allowEmptyShould(true);
+            .should().dependOnClassesThat().resideInAPackage("com.devtalles.rental..exception..");
 }

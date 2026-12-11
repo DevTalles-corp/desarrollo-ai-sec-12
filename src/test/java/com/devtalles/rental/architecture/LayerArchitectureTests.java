@@ -21,7 +21,5 @@ class LayerArchitectureTests {
             .layer("Repository").definedBy("..repository..")
             .whereLayer("Controller").mayNotBeAccessedByAnyLayer()
             .whereLayer("Service").mayOnlyBeAccessedByLayers("Controller")
-            .whereLayer("Repository").mayOnlyBeAccessedByLayers("Service")
-            // Temporal: se saca cuando exista el primer controller, service y repository
-            .allowEmptyShould(true);
+            .whereLayer("Repository").mayOnlyBeAccessedByLayers("Service");
 }
