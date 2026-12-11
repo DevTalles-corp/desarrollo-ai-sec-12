@@ -12,7 +12,7 @@ status: approved
 - Tests: E1, E2, E7, E8 en EquipmentScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing
 
-### [ ] T2: Implementar el listado de equipos ordenado por id.
+### [x] T2: Implementar el listado de equipos ordenado por id.
 - Cubre: E3, E4
 - Tests: E3, E4 en EquipmentScenarioTests
 - Skills: clean-code, dto-mapping, solid, testing

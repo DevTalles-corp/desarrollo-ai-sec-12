@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -107,6 +108,48 @@ class EquipmentScenarioTests {
 			.andExpect(jsonPath("$.errors.dailyRate").isNotEmpty());
 
 		assertThat(equipmentRepository.count()).isZero();
+	}
+
+	@Test
+	@DisplayName("E3: Listar todos los equipos responde 200 ordenados por id")
+	void listingEquipmentReturns200OrderedById() throws Exception {
+		createEquipment(EQUIPMENT_REQUEST)
+			.andExpect(status().isCreated());
+
+		String secondRequest = """
+			{
+				"name": "Rotomartillo",
+				"serial": "ROT-001",
+				"dailyRate": 30.00
+			}
+			""";
+		createEquipment(secondRequest)
+			.andExpect(status().isCreated());
+
+		mockMvc.perform(get("/api/v1/equipment"))
+			.andExpect(status().isOk())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$.length()").value(2))
+			.andExpect(jsonPath("$[0].id").value(1))
+			.andExpect(jsonPath("$[0].name").value("Taladro"))
+			.andExpect(jsonPath("$[0].serial").value("TAL-001"))
+			.andExpect(jsonPath("$[0].dailyRate").value(25.50))
+			.andExpect(jsonPath("$[0].status").value("AVAILABLE"))
+			.andExpect(jsonPath("$[1].id").value(2))
+			.andExpect(jsonPath("$[1].name").value("Rotomartillo"))
+			.andExpect(jsonPath("$[1].serial").value("ROT-001"))
+			.andExpect(jsonPath("$[1].dailyRate").value(30.00))
+			.andExpect(jsonPath("$[1].status").value("AVAILABLE"));
+	}
+
+	@Test
+	@DisplayName("E4: Listar el catálogo sin equipos responde 200 con una lista vacía")
+	void listingEmptyCatalogReturns200WithEmptyList() throws Exception {
+		mockMvc.perform(get("/api/v1/equipment"))
+			.andExpect(status().isOk())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$").isEmpty());
 	}
 
 	private ResultActions createEquipment(String request) throws Exception {

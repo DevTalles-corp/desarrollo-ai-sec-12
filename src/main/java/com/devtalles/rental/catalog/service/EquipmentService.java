@@ -10,6 +10,8 @@ import com.devtalles.rental.catalog.repository.EquipmentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class EquipmentService {
 
@@ -31,5 +33,12 @@ public class EquipmentService {
 		equipment.setStatus(EquipmentStatus.AVAILABLE);
 		Equipment savedEquipment = equipmentRepository.save(equipment);
 		return equipmentMapper.toResponse(savedEquipment);
+	}
+
+	@Transactional(readOnly = true)
+	public List<EquipmentResponse> listEquipments() {
+		return equipmentRepository.findAllByOrderByIdAsc().stream()
+			.map(equipmentMapper::toResponse)
+			.toList();
 	}
 }
