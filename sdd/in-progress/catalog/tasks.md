@@ -17,7 +17,7 @@ status: approved
 - Tests: E3, E4 en EquipmentScenarioTests
 - Skills: clean-code, dto-mapping, solid, testing
 
-### [ ] T3: Implementar la consulta de equipos por id.
+### [x] T3: Implementar la consulta de equipos por id.
 - Cubre: E5, E6
 - Tests: E5, E6 en EquipmentScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing

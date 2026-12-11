@@ -152,6 +152,32 @@ class EquipmentScenarioTests {
 			.andExpect(jsonPath("$").isEmpty());
 	}
 
+	@Test
+	@DisplayName("E5: Consultar un equipo existente responde 200")
+	void findingExistingEquipmentReturns200() throws Exception {
+		createEquipment(EQUIPMENT_REQUEST)
+			.andExpect(status().isCreated());
+
+		mockMvc.perform(get("/api/v1/equipment/{id}", 1))
+			.andExpect(status().isOk())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$.id").value(1))
+			.andExpect(jsonPath("$.name").value("Taladro"))
+			.andExpect(jsonPath("$.serial").value("TAL-001"))
+			.andExpect(jsonPath("$.dailyRate").value(25.50))
+			.andExpect(jsonPath("$.status").value("AVAILABLE"));
+	}
+
+	@Test
+	@DisplayName("E6: Consultar un equipo inexistente responde 404")
+	void findingMissingEquipmentReturns404() throws Exception {
+		mockMvc.perform(get("/api/v1/equipment/{id}", 99))
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.status").value(404))
+			.andExpect(jsonPath("$.detail").value("No existe el equipo con id 99"));
+	}
+
 	private ResultActions createEquipment(String request) throws Exception {
 		return mockMvc.perform(post("/api/v1/equipment")
 			.contentType(MediaType.APPLICATION_JSON)

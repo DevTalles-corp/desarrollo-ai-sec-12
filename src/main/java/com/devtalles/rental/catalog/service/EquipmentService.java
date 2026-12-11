@@ -3,6 +3,7 @@ package com.devtalles.rental.catalog.service;
 import com.devtalles.rental.catalog.dto.EquipmentRequest;
 import com.devtalles.rental.catalog.dto.EquipmentResponse;
 import com.devtalles.rental.catalog.exception.DuplicateEquipmentSerialException;
+import com.devtalles.rental.catalog.exception.EquipmentNotFoundException;
 import com.devtalles.rental.catalog.mapper.EquipmentMapper;
 import com.devtalles.rental.catalog.model.Equipment;
 import com.devtalles.rental.catalog.model.EquipmentStatus;
@@ -40,5 +41,12 @@ public class EquipmentService {
 		return equipmentRepository.findAllByOrderByIdAsc().stream()
 			.map(equipmentMapper::toResponse)
 			.toList();
+	}
+
+	@Transactional(readOnly = true)
+	public EquipmentResponse findEquipment(Long id) {
+		return equipmentRepository.findById(id)
+			.map(equipmentMapper::toResponse)
+			.orElseThrow(() -> new EquipmentNotFoundException(id));
 	}
 }

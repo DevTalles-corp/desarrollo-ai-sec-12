@@ -15,7 +15,7 @@ status: approved
 |--------|------|--------|----------|
 | POST | `/api/v1/equipment` | `EquipmentRequest` | `EquipmentResponse` |
 | GET | `/api/v1/equipment` | Sin cuerpo | `List<EquipmentResponse>` |
-| GET | `/api/v1/equipments/{id}` | Sin cuerpo; `Long id` en la ruta | `EquipmentResponse` |
+| GET | `/api/v1/equipment/{id}` | Sin cuerpo; `Long id` en la ruta | `EquipmentResponse` |
 
 ## Modelo de datos
 
