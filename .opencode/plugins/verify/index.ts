@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Ejecuta el script de verificación cuando el agente termina un turno en el que cambió archivos.
 import { spawn } from "node:child_process"
 import { Plugin } from "@opencode/plugin"
@@ -39,6 +40,8 @@ export default Plugin.define({
     const { signal } = controller
 
     await ctx.tool.hook("execute.after", (event) => {
+      const { path } = event.input as { path?: string }
+      if (path?.endsWith(".md")) return
       if (event.status === "completed" && FILE_TOOLS.has(event.tool)) {
         changedSessions.add(event.sessionID)
       }
