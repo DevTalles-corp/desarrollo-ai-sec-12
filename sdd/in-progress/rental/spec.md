@@ -11,6 +11,7 @@ Se necesita alquilar equipos del catálogo entre una fecha de inicio y una fecha
 ## Requisitos
 
 - R1: Alquilar un equipo existente del catálogo con una fecha de inicio y una fecha de fin. El sistema calcula el importe según la cantidad de días: si el alquiler dura 7 días o más, se cobra por semana, y si dura menos, por día. Además, no permite alquilar un equipo en fechas que se superponen con otro alquiler del mismo equipo.
+
 ## Escenarios
 
 ### E1 (R1): Alquilar un equipo del catálogo
