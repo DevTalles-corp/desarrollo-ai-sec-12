@@ -17,7 +17,7 @@ status: approved
 - Tests: E2 en RentalScenarioTests
 - Skills: clean-code, solid, testing
 
-### [ ] T3: Implementar el control de alquileres superpuestos por equipo.
+### [x] T3: Implementar el control de alquileres superpuestos por equipo.
 - Cubre: E3, E4, E5
 - Tests: E3, E4, E5 en RentalScenarioTests
 - Skills: clean-code, error-handling, solid, testing

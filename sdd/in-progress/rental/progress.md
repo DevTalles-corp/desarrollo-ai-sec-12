@@ -13,3 +13,6 @@ id: rental
 ### T2
 - Hizo: Implementó el cobro semanal con séptimo día gratis por semana completa, la selección de tarifa según la duración y el escenario E2.
 - Evidencia: `./scripts/verify.sh` terminó con `BUILD SUCCESS`: 30 tests, 0 fallos, 0 errores y 0 omitidos.
+### T3
+- Hizo: Implementó el control de alquileres superpuestos por equipo con fechas inclusivas, la respuesta 409 y los escenarios E3, E4 y E5.
+- Evidencia: `./scripts/verify.sh` terminó con `BUILD SUCCESS`: 33 tests, 0 fallos, 0 errores y 0 omitidos.

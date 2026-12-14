@@ -3,6 +3,7 @@ package com.devtalles.rental.rental.service;
 import com.devtalles.rental.catalog.api.CatalogApi;
 import com.devtalles.rental.rental.dto.RentalRequest;
 import com.devtalles.rental.rental.dto.RentalResponse;
+import com.devtalles.rental.rental.exception.OverlappingRentalException;
 import com.devtalles.rental.rental.mapper.RentalMapper;
 import com.devtalles.rental.rental.model.PricingMode;
 import com.devtalles.rental.rental.model.Rental;
@@ -42,6 +43,7 @@ public class RentalService {
 	@Transactional
 	public RentalResponse createRental(RentalRequest request) {
 		BigDecimal dailyRate = catalogApi.findDailyRate(request.equipmentId()).dailyRate();
+		validateNoOverlappingRentals(request);
 		long days = ChronoUnit.DAYS.between(request.startDate(), request.endDate()) + INCLUSIVE_DAY_OFFSET;
 		PricingMode pricingMode = selectPricingMode(days);
 		PricingStrategy pricingStrategy = pricingStrategies.get(selectPricingStrategyName(pricingMode));
@@ -49,6 +51,18 @@ public class RentalService {
 		Rental rental = rentalMapper.toEntity(request, pricingMode, amount);
 		Rental savedRental = rentalRepository.save(rental);
 		return rentalMapper.toResponse(savedRental);
+	}
+
+	private void validateNoOverlappingRentals(RentalRequest request) {
+		boolean hasOverlappingRental = rentalRepository
+			.existsByEquipmentIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+				request.equipmentId(),
+				request.endDate(),
+				request.startDate()
+			);
+		if (hasOverlappingRental) {
+			throw new OverlappingRentalException(request.equipmentId());
+		}
 	}
 
 	private PricingMode selectPricingMode(long days) {

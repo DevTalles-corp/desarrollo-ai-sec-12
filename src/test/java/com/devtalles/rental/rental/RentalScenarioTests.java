@@ -34,6 +34,13 @@ class RentalScenarioTests {
 			"dailyRate": 100
 		}
 		""";
+	private static final String OTHER_EQUIPMENT_REQUEST = """
+		{
+			"name": "Rotomartillo",
+			"serial": "ROT-001",
+			"dailyRate": 100
+		}
+		""";
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -44,7 +51,7 @@ class RentalScenarioTests {
 	@Test
 	@DisplayName("E1: Alquilar un equipo del catálogo responde 201")
 	void rentingCatalogEquipmentByDayReturns201() throws Exception {
-		createEquipment()
+		createEquipment(EQUIPMENT_REQUEST)
 			.andExpect(status().isCreated());
 		LocalDate startDate = LocalDate.now().plusDays(1);
 		LocalDate endDate = startDate.plusDays(2);
@@ -65,7 +72,7 @@ class RentalScenarioTests {
 	@Test
 	@DisplayName("E2: Cobrar un alquiler por semana responde 201")
 	void rentingEquipmentForTenDaysChargesWeeklyRateAndReturns201() throws Exception {
-		createEquipment()
+		createEquipment(EQUIPMENT_REQUEST)
 			.andExpect(status().isCreated());
 		LocalDate startDate = LocalDate.now().plusDays(1);
 		LocalDate endDate = startDate.plusDays(9);
@@ -81,6 +88,75 @@ class RentalScenarioTests {
 			.andExpect(jsonPath("$.amount").value(900));
 
 		assertThat(rentalRepository.count()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("E3: Rechazar un alquiler superpuesto responde 409")
+	void rentingEquipmentOnLastDayOfExistingRentalReturns409() throws Exception {
+		createEquipment(EQUIPMENT_REQUEST)
+			.andExpect(status().isCreated());
+		LocalDate startDate = LocalDate.now().plusDays(1);
+		LocalDate endDate = startDate.plusDays(2);
+		createRental(rentalRequest(1L, startDate, endDate))
+			.andExpect(status().isCreated());
+
+		createRental(rentalRequest(1L, endDate, endDate.plusDays(2)))
+			.andExpect(status().isConflict())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.status").value(409))
+			.andExpect(jsonPath("$.detail").value("El equipo con id 1 ya está alquilado en fechas superpuestas"));
+
+		assertThat(rentalRepository.count()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("E4: Alquilar un equipo en un período no superpuesto responde 201")
+	void rentingEquipmentAfterExistingRentalReturns201() throws Exception {
+		createEquipment(EQUIPMENT_REQUEST)
+			.andExpect(status().isCreated());
+		LocalDate startDate = LocalDate.now().plusDays(1);
+		LocalDate endDate = startDate.plusDays(2);
+		createRental(rentalRequest(1L, startDate, endDate))
+			.andExpect(status().isCreated());
+		LocalDate nextStartDate = endDate.plusDays(1);
+		LocalDate nextEndDate = nextStartDate.plusDays(2);
+
+		createRental(rentalRequest(1L, nextStartDate, nextEndDate))
+			.andExpect(status().isCreated())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$.id").isNumber())
+			.andExpect(jsonPath("$.equipmentId").value(1))
+			.andExpect(jsonPath("$.startDate").value(nextStartDate.toString()))
+			.andExpect(jsonPath("$.endDate").value(nextEndDate.toString()))
+			.andExpect(jsonPath("$.pricingMode").value("DAILY"))
+			.andExpect(jsonPath("$.amount").value(300));
+
+		assertThat(rentalRepository.count()).isEqualTo(2);
+	}
+
+	@Test
+	@DisplayName("E5: Alquilar otros equipos en las mismas fechas responde 201")
+	void rentingOtherEquipmentForSameDatesReturns201() throws Exception {
+		createEquipment(EQUIPMENT_REQUEST)
+			.andExpect(status().isCreated());
+		createEquipment(OTHER_EQUIPMENT_REQUEST)
+			.andExpect(status().isCreated());
+		LocalDate startDate = LocalDate.now().plusDays(1);
+		LocalDate endDate = startDate.plusDays(2);
+		createRental(rentalRequest(1L, startDate, endDate))
+			.andExpect(status().isCreated());
+
+		createRental(rentalRequest(2L, startDate, endDate))
+			.andExpect(status().isCreated())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$.id").isNumber())
+			.andExpect(jsonPath("$.equipmentId").value(2))
+			.andExpect(jsonPath("$.startDate").value(startDate.toString()))
+			.andExpect(jsonPath("$.endDate").value(endDate.toString()))
+			.andExpect(jsonPath("$.pricingMode").value("DAILY"))
+			.andExpect(jsonPath("$.amount").value(300));
+
+		assertThat(rentalRepository.count()).isEqualTo(2);
 	}
 
 	@Test
@@ -101,7 +177,7 @@ class RentalScenarioTests {
 	@Test
 	@DisplayName("E7: Rechazar un alquiler con la fecha de fin anterior a la de inicio responde 400")
 	void rentingWithEndDateBeforeStartDateReturns400() throws Exception {
-		createEquipment()
+		createEquipment(EQUIPMENT_REQUEST)
 			.andExpect(status().isCreated());
 		LocalDate startDate = LocalDate.now().plusDays(2);
 		LocalDate endDate = startDate.minusDays(1);
@@ -115,10 +191,10 @@ class RentalScenarioTests {
 		assertThat(rentalRepository.count()).isZero();
 	}
 
-	private ResultActions createEquipment() throws Exception {
+	private ResultActions createEquipment(String request) throws Exception {
 		return mockMvc.perform(post("/api/v1/equipment")
 			.contentType(MediaType.APPLICATION_JSON)
-			.content(EQUIPMENT_REQUEST));
+			.content(request));
 	}
 
 	private ResultActions createRental(String request) throws Exception {
