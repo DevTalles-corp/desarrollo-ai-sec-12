@@ -7,7 +7,7 @@ status: approved
 
 ## Tareas
 
-### [ ] T1: Implementar el alta de alquileres por día con validaciones y consulta al catálogo.
+### [x] T1: Implementar el alta de alquileres por día con validaciones y consulta al catálogo.
 - Cubre: E1, E6, E7
 - Tests: E1, E6, E7 en RentalScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing

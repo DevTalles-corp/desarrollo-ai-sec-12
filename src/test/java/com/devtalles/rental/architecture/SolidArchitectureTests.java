@@ -30,7 +30,5 @@ class SolidArchitectureTests {
     @ArchTest
     static final ArchRule APIS_ARE_INTERFACES_OR_RECORDS = classes()
             .that().resideInAPackage("..api..")
-            .should().beInterfaces().orShould().beRecords()
-            // Temporal: se saca cuando exista la primera clase de api
-            .allowEmptyShould(true);
+            .should().beInterfaces().orShould().beRecords();
 }

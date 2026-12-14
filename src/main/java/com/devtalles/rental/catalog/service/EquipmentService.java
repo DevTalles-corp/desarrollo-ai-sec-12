@@ -1,5 +1,7 @@
 package com.devtalles.rental.catalog.service;
 
+import com.devtalles.rental.catalog.api.CatalogApi;
+import com.devtalles.rental.catalog.api.EquipmentSummary;
 import com.devtalles.rental.catalog.dto.EquipmentRequest;
 import com.devtalles.rental.catalog.dto.EquipmentResponse;
 import com.devtalles.rental.catalog.exception.DuplicateEquipmentSerialException;
@@ -14,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class EquipmentService {
+public class EquipmentService implements CatalogApi {
 
 	private final EquipmentRepository equipmentRepository;
 	private final EquipmentMapper equipmentMapper;
@@ -48,5 +50,13 @@ public class EquipmentService {
 		return equipmentRepository.findById(id)
 			.map(equipmentMapper::toResponse)
 			.orElseThrow(() -> new EquipmentNotFoundException(id));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public EquipmentSummary findDailyRate(Long equipmentId) {
+		return equipmentRepository.findById(equipmentId)
+			.map(equipmentMapper::toSummary)
+			.orElseThrow(() -> new EquipmentNotFoundException(equipmentId));
 	}
 }

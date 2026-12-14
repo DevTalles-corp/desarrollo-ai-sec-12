@@ -44,7 +44,5 @@ class DtoMappingArchitectureTests {
     static final ArchRule APIS_EXPOSE_THEIR_OWN_RECORDS = noClasses()
             .that().resideInAPackage("..api..")
             .should().dependOnClassesThat().resideInAPackage("..dto..")
-            .orShould().dependOnClassesThat().areAnnotatedWith(Entity.class)
-            // Temporal: se saca cuando exista la primera clase de api
-            .allowEmptyShould(true);
+            .orShould().dependOnClassesThat().areAnnotatedWith(Entity.class);
 }

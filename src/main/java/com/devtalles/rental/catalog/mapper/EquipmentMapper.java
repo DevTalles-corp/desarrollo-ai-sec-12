@@ -1,5 +1,6 @@
 package com.devtalles.rental.catalog.mapper;
 
+import com.devtalles.rental.catalog.api.EquipmentSummary;
 import com.devtalles.rental.catalog.dto.EquipmentRequest;
 import com.devtalles.rental.catalog.dto.EquipmentResponse;
 import com.devtalles.rental.catalog.model.Equipment;
@@ -23,6 +24,13 @@ public class EquipmentMapper {
 			equipment.getSerial(),
 			equipment.getDailyRate(),
 			equipment.getStatus()
+		);
+	}
+
+	public EquipmentSummary toSummary(Equipment equipment) {
+		return new EquipmentSummary(
+			equipment.getId(),
+			equipment.getDailyRate()
 		);
 	}
 }
