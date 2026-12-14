@@ -18,6 +18,8 @@ import java.util.Map;
 public class RentalService {
 
 	private static final String DAILY_PRICING = "daily";
+	private static final String WEEKLY_PRICING = "weekly";
+	private static final long MINIMUM_WEEKLY_RENTAL_DAYS = 7L;
 	private static final long INCLUSIVE_DAY_OFFSET = 1L;
 
 	private final CatalogApi catalogApi;
@@ -41,10 +43,19 @@ public class RentalService {
 	public RentalResponse createRental(RentalRequest request) {
 		BigDecimal dailyRate = catalogApi.findDailyRate(request.equipmentId()).dailyRate();
 		long days = ChronoUnit.DAYS.between(request.startDate(), request.endDate()) + INCLUSIVE_DAY_OFFSET;
-		PricingStrategy pricingStrategy = pricingStrategies.get(DAILY_PRICING);
+		PricingMode pricingMode = selectPricingMode(days);
+		PricingStrategy pricingStrategy = pricingStrategies.get(selectPricingStrategyName(pricingMode));
 		BigDecimal amount = pricingStrategy.calculate(dailyRate, days);
-		Rental rental = rentalMapper.toEntity(request, PricingMode.DAILY, amount);
+		Rental rental = rentalMapper.toEntity(request, pricingMode, amount);
 		Rental savedRental = rentalRepository.save(rental);
 		return rentalMapper.toResponse(savedRental);
+	}
+
+	private PricingMode selectPricingMode(long days) {
+		return days >= MINIMUM_WEEKLY_RENTAL_DAYS ? PricingMode.WEEKLY : PricingMode.DAILY;
+	}
+
+	private String selectPricingStrategyName(PricingMode pricingMode) {
+		return pricingMode == PricingMode.WEEKLY ? WEEKLY_PRICING : DAILY_PRICING;
 	}
 }

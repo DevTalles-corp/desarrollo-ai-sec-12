@@ -12,7 +12,7 @@ status: approved
 - Tests: E1, E6, E7 en RentalScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing
 
-### [ ] T2: Implementar el cobro semanal de alquileres.
+### [x] T2: Implementar el cobro semanal de alquileres.
 - Cubre: E2
 - Tests: E2 en RentalScenarioTests
 - Skills: clean-code, solid, testing

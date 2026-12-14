@@ -63,6 +63,27 @@ class RentalScenarioTests {
 	}
 
 	@Test
+	@DisplayName("E2: Cobrar un alquiler por semana responde 201")
+	void rentingEquipmentForTenDaysChargesWeeklyRateAndReturns201() throws Exception {
+		createEquipment()
+			.andExpect(status().isCreated());
+		LocalDate startDate = LocalDate.now().plusDays(1);
+		LocalDate endDate = startDate.plusDays(9);
+
+		createRental(rentalRequest(1L, startDate, endDate))
+			.andExpect(status().isCreated())
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$.id").isNumber())
+			.andExpect(jsonPath("$.equipmentId").value(1))
+			.andExpect(jsonPath("$.startDate").value(startDate.toString()))
+			.andExpect(jsonPath("$.endDate").value(endDate.toString()))
+			.andExpect(jsonPath("$.pricingMode").value("WEEKLY"))
+			.andExpect(jsonPath("$.amount").value(900));
+
+		assertThat(rentalRepository.count()).isEqualTo(1);
+	}
+
+	@Test
 	@DisplayName("E6: Rechazar el alquiler de un equipo inexistente responde 404")
 	void rentingMissingEquipmentReturns404() throws Exception {
 		LocalDate startDate = LocalDate.now();
